@@ -6,6 +6,7 @@ import { PasswordInput } from '@/components/ui/password-input'
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
 import { useDiscoverAIModels } from '@/composables/useDiscoverAIModels'
 import { useLocalizedAIServiceOptions } from '@/composables/useLocalizedAIServices'
+import { clampChatMaxTokens, MIN_CHAT_MAX_TOKENS } from '@/lib/ai-chat-request'
 import useAIConfigStore from '@/stores/aiConfig'
 
 const emit = defineEmits([`saved`])
@@ -68,8 +69,8 @@ async function testConnection() {
     const payload = {
       model: model.value,
       messages: [{ role: `user`, content: `ping` }],
-      temperature: 0,
-      max_tokens: 1,
+      temperature: 1,
+      max_tokens: clampChatMaxTokens(1),
       stream: false,
     }
 
@@ -204,7 +205,7 @@ async function discoverModels() {
       <Input
         v-model.number="maxToken"
         type="number"
-        min="1"
+        :min="MIN_CHAT_MAX_TOKENS"
         max="32768"
         :placeholder="t('ai.config.maxTokensPlaceholder')"
         class="focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
